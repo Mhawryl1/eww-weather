@@ -43,9 +43,9 @@ if [[ $resp_code == 200 ]]; then
         curl https://raw.githubusercontent.com/Mhawryl1/eww-weather/refs/heads/master/img/temp.svg -o  ./img/temp.svg
     fi
     $EWW_CMD update temp-svg="./img/temp.svg"
-    # if [[ $(stat -c %s ./img/temp24.svg ) -lt 6000 ]]; then
-    #     curl https://raw.githubusercontent.com/Mhawryl1/eww-weather/refs/heads/master/img/temp24h.svg -o  ./img/temp24h.svg
-    # fi
+    if [[ $(stat -c %s ./img/temp24.svg ) -lt 3000 ]]; then
+        curl https://raw.githubusercontent.com/Mhawryl1/eww-weather/refs/heads/master/img/temp24h.svg -o  ./img/temp24h.svg
+    fi
     $EWW_CMD update temp24-svg="./img/temp24h.svg"
     $EWW_CMD update message=""
 elif [[ $resp_code == 404 ]]; then

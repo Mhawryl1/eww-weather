@@ -34,6 +34,14 @@ $green: green !default;
 
 }
 
+.clock-city {
+  background-color: rgba($secondary_container, 0.3);
+}
+
+.clock-city:hover {
+  background-color: rgba($on_secondary_fixed, 0.5);
+}
+
 .plot-grid {
   background-image: linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
   //linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);

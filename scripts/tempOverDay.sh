@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
 
 JSON=$($EWW_CMD get JSON)
@@ -19,6 +20,7 @@ done
 
 i=0
 max_value=0
+min_value=0
 SVG=~/.config/eww/clock/img/temp24h.svg
 cat $SVG | sed 's/<path d=.*//'> "${SVG}.tmp"
 SVGCONTENT='<path d="M'
@@ -27,6 +29,11 @@ for t in $temp; do
     if (( $( echo "$t > $max_value"  | bc -l) )); then
         max_value=$t
     fi
+
+    if (( $( echo "$t < $min_value"  | bc -l) )); then
+        min_value=$t
+    fi
+
 
     t=$(echo "-1 * $t" | bc -l)
     if (( i % 3 != 0 )); then
@@ -77,4 +84,5 @@ fi
 echo $SVGCONTENT >"${SVG}.tmp"
 cat "${SVG}.tmp" > $SVG
 
+$EWW_CMD update min-temp="$min_value"
 $EWW_CMD update max-temp="$max_value"

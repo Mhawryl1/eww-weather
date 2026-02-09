@@ -2,6 +2,7 @@
 (defpoll JSON :interval "5min"  "sh -c './scripts/update_json.sh' &" )
 (defvar wind-icon  "arrow-up.svg" )
 (defvar max-temp "0°")
+(defvar min-temp "0°")
 (defvar sun-rotation "0")
 (defvar temp24-svg "./img/temp24h.svg")
 (defvar response  "")
@@ -16,6 +17,9 @@
 
 (defwidget temp [] 
   
+  (eventbox 
+      :cursor "pointer"
+      :onclick "./scripts/switch_card.sh"
   (stack 
     :selected cond-card
     :transition "slideleft"
@@ -109,7 +113,7 @@
     )
   )
 )
-
+)
 
 (defwidget condition []
   (eventbox 
@@ -169,7 +173,7 @@
              (image :class "condition"  
                :image-height 60 
                :valign "center" :halign "start"
-               :path  "./img/${JSON.list[4].weather[0].icon}@2x.svg"  
+               :path  "./img/${JSON.list[8].weather[0].icon}@2x.svg"  
              )
              (label 
                :text "${JSON.city.name}"
@@ -310,11 +314,6 @@
   )
 )
 (defwidget temp-h []
-  (eventbox 
-         :cursor "pointer"
-         :onclick  "./scripts/temp24h_zoom.sh"
-         :onhover "./scripts/update_mouse_pos.sh"
-         :onhoverlost "${EWW_CMD} update mousepos='0,0'"
     (box :class "temp-h"
       (overlay :height 115
         (label :style "padding-left: 10px; padding-top: 5px; font-size: 13px; color: darkgrey;"
@@ -325,6 +324,11 @@
           :style "margin: 5px 15px 0 0; color:darkgrey;"
           :text "max: ${round(max-temp, 0)}°" 
           :valign "start" 
+          :halign "end")
+        (label 
+          :style "margin: 0 15px 5px 0; color:darkgrey;"
+          :text "min: ${round(min-temp, 0)}°" 
+          :valign "end" 
           :halign "end")
         (image 
           :width 420 
@@ -338,7 +342,6 @@
         )
       )
     )
-  )
 )
 
 (defwidget weather [internetStatus]

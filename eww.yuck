@@ -3,7 +3,7 @@
 (defvar clock-icon "./img/animated_clock.svg")
 (defvar current-time "./scripts/current_time.sh")
 (include "weather.yuck")
-
+(defpoll myJson :interval "100s" "./bin/fetch -c Kunow -u METRIC -j list")
 
 (defwidget time []
   (box :class "clock" 
@@ -36,6 +36,9 @@
 )
 (defwidget img-w [] 
   
+  (eventbox
+          :cursor "pointer"
+          :onclick "./scripts/toggle_alarm.sh"
   (overlay :class "img-box" 
            :valign "center" 
            :halign "center"
@@ -55,6 +58,7 @@
       (image :path "./img/animated_clock_hour.svg"
              :image-width 110 )
         )
+  )
   )
 )
 
@@ -86,6 +90,7 @@
         (weather :internetStatus connected)
   )
 )
+( defvar some "[1, 2, 3, 4, 5]" )
 (defwindow zoom-temp
            :monitor 0
            :windowtype "dialog"
@@ -95,12 +100,17 @@
                                :x 0
                                :y 0
                     )
-  (box
+  (box 
+    (for i in some 
+    (box
       :orientation "v"
-      (label 
-            :text "Control text"
-            :style "background-color: rgba(50, 50, 50 , 0.7); color: white;"
+        (label 
+          :text "${i}"
+          :markup
+          :style "background-color: rgba(50, 50, 50 , 0.7); color: white;"
+        )
       )
+    )
   )
 )
 

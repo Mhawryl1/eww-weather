@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+
 EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
-eww -c ~/.config/eww/clock update hover-state='true'
+
+$EWW_CMD update hover-state='true'
+
 roatation=$($EWW_CMD get sun-rotation)
 
 while [[ $($EWW_CMD get hover-state) == true ]]; do

@@ -4,7 +4,7 @@ EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
 CITY="$($EWW_CMD get update-city)"
 
 if [ -z "$CITY" ]; then
-    ./scripts/get_geolocation.sh
+    ~/.config/eww/clock/scripts/get_geolocation.sh
 fi
 counter=10
 while  [ -z "$CITY" ] && [ $counter -gt 0 ] ; do
