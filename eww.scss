@@ -15,6 +15,15 @@ $green: green !default;
   all: unset; // Unsets everything so you can style everything from scratch
 }
 
+tooltip.background {
+  font-size: 14px;
+  background-color: rgba($on_secondary_fixed , 0.8);
+}
+
+tooltip label {
+  margin: 6px;
+}
+
 .sun-rotation {
   background-color: red;
 }
@@ -150,7 +159,7 @@ $green: green !default;
   color: $error;
 }
 
-.reconect-button {
+.reconnect-button {
   margin: 0 3px;
   background-color: $surface_tint;
   border-radius: 5px;

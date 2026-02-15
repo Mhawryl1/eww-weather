@@ -10,7 +10,7 @@ fi
 
 # Start the weather request in the background and capture its PID
 WEATHER_FILE=$(mktemp)
-~/.config/eww/clock/bin/fetch -c ${CITY} -u METRIC > "$WEATHER_FILE" &
+~/.config/eww/clock/bin/fetch -c "${CITY}" -u METRIC > "$WEATHER_FILE" &
 WEATHER_PID=$!
 # While the weather command is still running, rotate the angle
 while kill -0 "$WEATHER_PID" 2>/dev/null; do

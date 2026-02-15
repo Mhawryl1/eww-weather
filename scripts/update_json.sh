@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
+sleep 2
+EWW_CMD=$(eww -c ~/.config/eww/clock get EWW_CMD | tr -d '"')
 
 CITY="$($EWW_CMD get update-city)"
 
@@ -15,6 +16,7 @@ done
 if [ -z "$CITY" ] ; then
     CITY="London"
 fi
-JSON=$(~/.config/eww/clock/bin/fetch -c ${CITY} -u METRIC)
-$EWW_CMD update JSON="$JSON"
-~/.config/eww/clock/scripts/update_city.sh
+JSON=$(~/.config/eww/clock/bin/fetch -c "${CITY}" -u METRIC)
+$EWW_CMD update wind-icon="$(~/.config/eww/clock/scripts/wind_dir.sh)"
+echo "$JSON"
+# sh -c '~/.config/eww/clock/scripts/update_city.sh' &

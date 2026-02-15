@@ -1,5 +1,5 @@
 (defvar update-city "")
-(defpoll JSON :interval "5min"  "sh -c './scripts/update_json.sh' &" )
+(defpoll JSON :interval "5min"  "./scripts/update_json.sh" )
 (defvar wind-icon  "arrow-up.svg" )
 (defvar max-temp "0°")
 (defvar min-temp "0°")
@@ -13,106 +13,114 @@
 (defvar hover-state false)
 (defvar mousepos "0,0")
 (defvar cond-card 0)
+(defvar card-increase false)
 
+
+(defwidget temp-dashboard [temp feel-temp]
+    (overlay 
+       :valign "center"
+       :width 145
+       (label :class "temp-text"
+         :wrap false
+         :xalign 0.7
+         :text   temp
+       )
+       (overlay :class "sun-rotation" 
+         :halign "end" 
+         :valign "end" 
+         (transform  
+           :transform-origin-x "51%" 
+           :transform-origin-y "51%"
+           :rotate sun-rotation 
+           (image :style "padding-right: 5px; padding-top: 5px;"
+             :path { round(JSON.list[0].main.temp, 0) > 6  ?   "./img/sun.svg" : "./img/snow.svg"} 
+             :image-width  40 
+             :image-height 40
+             :halign "center"
+             :valign "center"
+           )
+         )
+    
+         (box :style "margin-right: 10px; margin-top:5px;"
+           (image :style "padding-bottom: 4px;"
+             :path  temp-svg
+             :image-width 43 
+             :image-height 43
+             :halign "end"
+             :valign "center"
+             :hexpand false
+             :fill-svg "#FFFFFF"
+           )
+         )
+       )
+    
+       (box :halign "start" :valign "end" :orientation "v" 
+         (label 
+           :style "padding: 0 0 2px 10px; font-size: 15px; text-decoration:green wavy underline;" 
+           :text "${feel-temp}°" )
+       )
+    
+   )
+)
 
 (defwidget temp [] 
-  
   (eventbox 
       :cursor "pointer"
-      :onclick "./scripts/switch_card.sh"
-  (stack 
-    :selected cond-card
-    :transition "slideleft"
-    (overlay 
-         :valign "center"
-         :width 145
-         (label :class "temp-text"
-           :wrap false
-           :xalign 0.7
-           :text   "${round(JSON.list[0].main.temp, 0)}°" 
-         )
-         (overlay :class "sun-rotation" 
-           :halign "end" 
-           :valign "end" 
-           (transform  
-             :transform-origin-x "51%" 
-             :transform-origin-y "51%"
-             :rotate sun-rotation 
-             (image :style "padding-right: 5px; padding-top: 5px;"
-               :path { round(JSON.list[0].main.temp, 0) > 6  ?   "./img/sun.svg" : "./img/snow.svg"} 
-               :image-width  40 
-               :image-height 40
-               :halign "center"
-               :valign "center"
-             )
-           )
-
-           (box :style "margin-right: 10px; margin-top:5px;"
-             (image :style "padding-bottom: 4px;"
-               :path  temp-svg
-               :image-width 43 
-               :image-height 43
-               :halign "end"
-               :valign "center"
-               :hexpand false
-               :fill-svg "#FFFFFF"
-             )
-           )
-         )
-
-         (box :halign "start" :valign "end" :orientation "v" 
-           (label 
-             :style "padding: 0 0 2px 10px; font-size: 15px; text-decoration:green wavy underline;" 
-             :text "feel: ${round(JSON.list[0].main.feels_like, 0)}°" )
-         )
-
-    )
-    (overlay 
-         :valign "center"
-         :width 145
-         (label :class "temp-text"
-           :wrap false
-           :xalign 0.7
-           :text   "${round(JSON.list[8].main.temp, 0)}°" 
-         )
-         (overlay :class "sun-rotation" 
-           :halign "end" 
-           :valign "end" 
-           (transform  
-             :transform-origin-x "51%" 
-             :transform-origin-y "51%"
-             :rotate sun-rotation 
-             (image :style "padding-right: 5px; padding-top: 5px;"
-               :path { round(JSON.list[8].main.temp, 0) > 6  ?   "./img/sun.svg" : "./img/snow.svg"} 
-               :image-width  40 
-               :image-height 40
-               :halign "center"
-               :valign "center"
-             )
-           )
-
-           (box :style "margin-right: 10px; margin-top:5px;"
-             (image :style "padding-bottom: 4px;"
-               :path  temp-svg
-               :image-width 43 
-               :image-height 43
-               :halign "end"
-               :valign "center"
-               :hexpand false
-               :fill-svg "#FFFFFF"
-             )
-           )
-         )
-
-         (box :halign "start" :valign "end" :orientation "v" 
-           (label 
-             :style "padding: 0 0 2px 10px; font-size: 15px; text-decoration:green wavy underline;" 
-             :text "feel: ${round(JSON.list[8].main.feels_like, 0)}°" )
-         )
-
+      :onclick "./scripts/switch_card.sh minus"
+    (stack 
+      :selected cond-card
+      :transition "${card-increase ? "slideleft" : "slideright"  }" 
+       (temp-dashboard :temp "${round(JSON.list[0].main.temp, 0)}°" :feel-temp "feel: ${round(JSON.list[0].main.feels_like, 0)}°")
+       (temp-dashboard :temp "${round(JSON.list[8].main.temp, 0)}°" :feel-temp "feel: ${round(JSON.list[8].main.feels_like, 0)}°")
+       (temp-dashboard :temp "${round(JSON.list[16].main.temp, 0)}°" :feel-temp "feel: ${round(JSON.list[16].main.feels_like, 0)}°")
+       (temp-dashboard :temp "${round(JSON.list[24].main.temp, 0)}°" :feel-temp "feel: ${round(JSON.list[24].main.feels_like, 0)}°")
     )
   )
 )
+ 
+(defwidget condition-dashboard [icon-path day wind]
+    (box 
+      :class "box-condition"
+      :halign "center" 
+      :valign "center" 
+      :width 160
+      :height 110
+      (overlay 
+          (image :class "condition"  
+            :image-height 60 
+            :valign "center" :halign "start"
+            :path  icon-path
+          )
+          (label 
+            :text "${JSON.city.name}"
+            :class "city-name"
+            :valign "start" 
+            :halign "start" 
+            :style "padding-top: 5px; padding-left: 10px;"
+          )
+           (label 
+              :valign "start" 
+              :halign "end" 
+              :style "padding-right: 10px; padding-top: 9px; color: darkgrey;"
+              :text day
+            )
+          (box :valign "end"
+            :style "padding-left: 10px; "
+            (image :style "padding-bottom: 10px;"
+              :path  '${wind-icon}' 
+              :image-width 20
+              :image-height 20
+            )
+            (label 
+              :class "windText" 
+              :valign "end" 
+              :halign "end" 
+              :style "padding-right: 5px; padding-bottom: 9px;"
+              :text wind
+          )
+      )
+    )
+  )
 )
 
 (defwidget condition []
@@ -120,120 +128,37 @@
       :cursor "pointer"
       :onclick "./scripts/switch_card.sh"
       (stack :selected cond-card 
-             :transition "slideleft"
-         (box 
-           :class "box-condition"
-           :halign "center" 
-           :valign "center" 
-           :width 160
-           :height 110
-           (overlay 
-             (image :class "condition"  
-               :image-height 60 
-               :valign "center" :halign "start"
-               :path  "./img/${JSON.list[0].weather[0].icon}@2x.svg"  
-             )
-             (label 
-               :text "${JSON.city.name}"
-               :class "city-name"
-               :valign "start" 
-               :halign "start" 
-               :style "padding-top: 5px; padding-left: 10px;"
-             )
-              (label 
-                 :valign "start" 
-                 :halign "end" 
-                 :style "padding-right: 10px; padding-top: 9px; color: darkgrey;"
-                 :text "Now" 
-               )
-             (box :valign "end"
-               :style "padding-left: 10px; "
-               (image :style "padding-bottom: 10px;"
-                 :path  '${wind-icon}' 
-                 :image-width 20
-                 :image-height 20
-               )
-               (label 
-                 :class "windText" 
-                 :valign "end" 
-                 :halign "end" 
-                 :style "padding-right: 5px; padding-bottom: 9px;"
-                 :text "${round(JSON.list[0].wind.speed * 3.6, 0)} km/h"
-               )
-             )
-           )
-         )
-         (box 
-           :class "box-condition"
-           :halign "center" 
-           :valign "center" 
-           :width 160
-           :height 110
-           (overlay 
-             (image :class "condition"  
-               :image-height 60 
-               :valign "center" :halign "start"
-               :path  "./img/${JSON.list[8].weather[0].icon}@2x.svg"  
-             )
-             (label 
-               :text "${JSON.city.name}"
-               :class "city-name"
-               :valign "start" 
-               :halign "start" 
-               :style "padding-top: 5px; padding-left: 10px;"
-             )
-              (label 
-                 :valign "start" 
-                 :halign "end" 
-                 :style "padding-right: 10px; padding-top: 9px; color: darkgrey;"
-                 :text "${ formattime(JSON.list[8].dt, "%d %b", "CET") }"
-               )
-             (box :valign "end"
-               :style "padding-left: 10px; "
-               (image :style "padding-bottom: 10px;"
-                 :path  '${wind-icon}' 
-                 :image-width 20
-                 :image-height 20
-               )
-               (label 
-                 :class "windText" 
-                 :valign "end" 
-                 :halign "end" 
-                 :style "padding-right: 5px; padding-bottom: 9px;"
-                 :text "${round(JSON.list[8].wind.speed * 3.6, 0)} km/h"
-               )
-             )
-          )
-        ) 
-  )  )
+             :transition "${card-increase ? "slideleft" : "slideright"  }" 
+        (condition-dashboard :icon-path "./img/${JSON.list[0].weather[0].icon}@2x.svg"  :day "Now" :wind "${round(JSON.list[0].wind.speed * 3.6, 0)} km/h")
+        (condition-dashboard :icon-path "./img/${JSON.list[8].weather[0].icon}@2x.svg"  :day "${formattime(JSON.list[8].dt, "%d %b", "CET")}" :wind "${round(JSON.list[8].wind.speed * 3.6, 0)} km/h")
+        (condition-dashboard :icon-path "./img/${JSON.list[16].weather[0].icon}@2x.svg"  :day "${formattime(JSON.list[16].dt, "%d %b", "CET")}" :wind "${round(JSON.list[16].wind.speed * 3.6, 0)} km/h")
+        (condition-dashboard :icon-path "./img/${JSON.list[24].weather[0].icon}@2x.svg"  :day "${formattime(JSON.list[24].dt, "%d %b", "CET")}" :wind "${round(JSON.list[24].wind.speed * 3.6, 0)} km/h")
+      )  
+  )
 )
 
+(defwidget cloud-dashboard [desc]
+    (box 
+      :halign "start" 
+      :valign "center" 
+      :width 30
+      (label :wrap true 
+        :class "cloud-desc"
+        :angle 90 
+        :text desc
+      )
+    )
+)
 
 (defwidget cloud-desc []
   (stack
        :selected cond-card
-       :transition "slideleft"
-    (box 
-      :halign "start" 
-      :valign "center" 
-      :width 30
-      (label :wrap true 
-        :class "cloud-desc"
-        :angle 90 
-        :text "${JSON.list[0].weather[0].description}"
-      )
-    )
+       :transition "${card-increase ? "slideleft" :"slideright" }" 
 
-    (box 
-      :halign "start" 
-      :valign "center" 
-      :width 30
-      (label :wrap true 
-        :class "cloud-desc"
-        :angle 90 
-        :text "${JSON.list[8].weather[0].description}"
-      )
-    )
+    (cloud-dashboard :desc  "${JSON.list[0].weather[0].description}")
+    (cloud-dashboard :desc  "${JSON.list[8].weather[0].description}")
+    (cloud-dashboard :desc  "${JSON.list[16].weather[0].description}")
+    (cloud-dashboard :desc  "${JSON.list[24].weather[0].description}")
   )
 )
 
@@ -305,7 +230,6 @@
           :height 80
           :value "${EWW_CPU.avg}"
           :time-range "30s"
-          :value load
           :min 0
           :max 100
           :line-style "miter"
@@ -336,7 +260,7 @@
           :valign "center"
           :halign "start"
           :fill-svg "none"
-          :style "background-color: rgba(40,40,40, 0.7)); border-radius: 10px; "
+          :style "background-color: rgba(40,40,40, 0.7); border-radius: 10px; "
           :path  temp24-svg
           :class "temp-svg"
         )
@@ -364,9 +288,9 @@
          :orientation "v" 
          :space-evenly true
       (label 
-          :class "reconnect-info-text";
+          :class "reconnect-info-text"
           :wrap true 
-          :text "Can reach the server. Check your internet connection.")
+          :text "Can't reach the server. Check your internet connection.")
         (box :orientation "h" 
              :space-evenly true 
              :spacing 3
@@ -374,7 +298,7 @@
              :style "padding-bottom: 20px;"
           (eventbox 
               :cursor "pointer"
-              :class "reconect-button"
+              :class "reconnect-button"
               :width 70 
               :height 40
               :onclick "sh -c './scripts/connection_checker.sh' &"
@@ -383,7 +307,7 @@
           (eventbox 
                :cursor "pointer"
                :onclick "${EWW_CMD} update connected='false'"
-               :class "reconect-button"
+               :class "reconnect-button"
                :width 70 
                :height 40
             (label :wrap false :text "Dismiss")

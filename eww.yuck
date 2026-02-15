@@ -1,37 +1,85 @@
-(defpoll connected :interval "4m" "sh -c './scripts/connection_checker.sh' &")
-(defpoll location :initial "" :interval "20s" "sh -c './scripts/ip_location.sh' &")
+(defpoll location :initial "true" :interval "20s" "./scripts/ip_location.sh")
+(defpoll connected :interval "4m" "./scripts/connection_checker.sh")
+(defpoll market-open :initial 'false' :interval "1min" "./scripts/market_status.sh")
 (defvar clock-icon "./img/animated_clock.svg")
-(defvar current-time "./scripts/current_time.sh")
+(defvar label-hovered false)
+(defvar time-zone-card 0)
+(defvar time-zone "CET")
+(defvar tooltip-market '')
 (include "weather.yuck")
-(defpoll myJson :interval "100s" "./bin/fetch -c Kunow -u METRIC -j list")
+
+(defwidget tz-clock [tz date-tz market]
+     (box :class "clock" 
+          :orientation "v" 
+          :halign "end" 
+          :valign "center"
+          :hexpand true 
+          :vexpand true 
+          :spacing 0 
+          :space-evenly false
+       (label 
+              :class "time" :show-truncated false :halign "start"
+              :valign "baseline" :wrap false
+              :text "${formattime(EWW_TIME, '%T', tz)}"
+       )
+       (label :class "date" :show-truncated false :halign "end"
+              :valign "baseline" :wrap false
+              :text "${formattime(EWW_TIME, '%a %d %b %y', date-tz)}"
+       )
+       (box :orientation "h" :space-evenly false :spacing 3 :tooltip tooltip-market
+         (box :valign "center" :halign "center" :height 8 :width 8
+              :style "border-radius:50%; background-color:${market-open ? 'rgba(0,255,0,0.6)':'rgba(255,0,0,0.8)'};")
+         (label :halign "start" :valign "start"
+                :style "border-radius:5px; padding:2px;"
+                :text market
+      )
+    )
+  )
+)
+
+(defwidget tz-location [zone]
+    (box 
+      (label 
+        :class "location" 
+        :show-truncated false
+        :halign "center" 
+        :valign "center" 
+        :wrap false  
+        :angle 90
+        :style "padding-left: 5px; padding-right: 5px; font-size: 12px;"
+        :text zone
+      )
+    )
+)
 
 (defwidget time []
-  (box :class "clock" 
-       :orientation "v"
-       :halign "end"
-       :valign "center"
-       :hexpand  true
-       :vexpand  true
-    (label 
-        :class "time" :show-truncated false 
-        :halign "start" 
-        :valign "baseline" 
-        :wrap false  
-        :text "${formattime(EWW_TIME, "%T", "CET")}" )
-    (label :class "date" :show-truncated false :halign "end" :valign "baseline" :wrap false 
-      :text "${formattime(EWW_TIME, "%a %d %b %y", "CET")}")
+  (stack
+       :selected time-zone-card
+       :transition "slideleft"
+       (tz-clock :tz "CET"            :date-tz "CET"          :market "GPW")
+       (tz-clock :tz "Europe/London"  :date-tz "GB"           :market "LSE")
+       (tz-clock :tz "US/Eastern"     :date-tz "EST"          :market "NYSE")
+       (tz-clock :tz "Asia/Tokyo"     :date-tz "Asia/Tokyo"   :market "TSE")
+       (tz-clock :tz "Asia/Shanghai"  :date-tz "Asia/Shanghai" :market "SSE")
+    
   )
 )
 (defwidget location []
- (label 
-    :class "location" 
-    :show-truncated false 
-    :halign "center" 
-    :valign "center" 
-    :wrap false  
-    :angle 90
-    :style "padding-left: 5px;  font-size: 12px;"
-    :text location
+    (eventbox 
+      :cursor "pointer"
+      :onclick "./scripts/switch_timezone.sh"
+      :onhover "${EWW_CMD} update label-hovered=true"
+      :onhoverlost "${EWW_CMD} update label-hovered=false"
+      :style "background-color: ${label-hovered ? 'rgba(155, 155, 155, 0.3)' : 'transparent'}; border-radius: 5px; transition: all 0.3s ease;"
+    (stack
+        :selected time-zone-card
+        :transition "slideleft"
+    (tz-location :zone location)
+    (tz-location :zone "London")
+    (tz-location :zone "New York")
+    (tz-location :zone "Tokyo")
+    (tz-location :zone "Shanghai")
+    ) 
   )
 )
 (defwidget img-w [] 
@@ -46,15 +94,15 @@
              :style "padding-bottom: 5px;"
              :image-width 110 
        )
-     (transform :rotate "${ formattime(EWW_TIME, "%S", "CET") * 1.6666 }" :transform-origin-x "50%" :transform-origin-y "50%"
+     (transform :rotate "${ formattime(EWW_TIME, "%S", time-zone) * 1.6666 }" :transform-origin-x "50%" :transform-origin-y "50%"
        (image :path "./img/animated_clock_second.svg"
             :image-width 110 )
         )
-    (transform :rotate "${ formattime(EWW_TIME, "%M", "CET") * 1.6666 }" :transform-origin-x "50%" :transform-origin-y "50%"
+    (transform :rotate "${ formattime(EWW_TIME, "%M", time-zone) * 1.6666 }" :transform-origin-x "50%" :transform-origin-y "50%"
       (image :path "./img/animated_clock_minute.svg"
              :image-width 110 )
         )
-    (transform :rotate "${ ( formattime(EWW_TIME, "%I", "CET") * 60  +  formattime(EWW_TIME, "%M", "CET") ) * 0.138   }" :transform-origin-x "50%" :transform-origin-y "50%"
+    (transform :rotate "${ ( formattime(EWW_TIME, "%I", time-zone) * 60  +  formattime(EWW_TIME, "%M", time-zone) ) * 0.138   }" :transform-origin-x "50%" :transform-origin-y "50%"
       (image :path "./img/animated_clock_hour.svg"
              :image-width 110 )
         )
@@ -88,29 +136,6 @@
     :spacing 2
         (data)
         (weather :internetStatus connected)
-  )
-)
-( defvar some "[1, 2, 3, 4, 5]" )
-(defwindow zoom-temp
-           :monitor 0
-           :windowtype "dialog"
-           :stacking "fg"
-           :geometry (geometry :width "120px"
-                               :height "60px"
-                               :x 0
-                               :y 0
-                    )
-  (box 
-    (for i in some 
-    (box
-      :orientation "v"
-        (label 
-          :text "${i}"
-          :markup
-          :style "background-color: rgba(50, 50, 50 , 0.7); color: white;"
-        )
-      )
-    )
   )
 )
 

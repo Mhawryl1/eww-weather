@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
-
-card=$(eww -c . get cond-card)
-if [[ $card == 0 ]]; then
-    eww -c . update cond-card=1
-else
-    eww -c . update cond-card=0
+direction=$1
+index=$(eww -c . get cond-card)
+if [ "$direction" == "minus" ]; then
+eww -c . update card-increase=false
+  if [ "$index" -gt 0 ]; then
+     index=$((index-1))
+     eww -c . update cond-card="$index"
+  else 
+     eww -c . update cond-card=3
+  fi
+  else 
+   eww -c . update card-increase=true
+  if [ "$index" -lt 3 ]; then
+     index=$((index+1))
+     eww -c . update cond-card="$index"
+  else 
+     eww -c . update cond-card=0
+  fi
 fi

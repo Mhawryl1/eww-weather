@@ -8,7 +8,7 @@ if [[ -z $CITY ]] ; then
     PREVLOCATION=$(cat .prev_geolocation.txt 2>/dev/null || echo "" | tr -d '\n' )
     CURENTLOCATION=$($EWW_CMD get location)
     counter=0
-    while [[ -z $CURENTLOCATION || $counter -lt 10 ]]; do
+    while [[ -z $CURENTLOCATION && $counter -lt 10 ]]; do
         sleep 0.5
         CURENTLOCATION=$($EWW_CMD get location)
         if [[ $CURENTLOCATION != "" ]]; then
