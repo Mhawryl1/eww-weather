@@ -34,5 +34,5 @@ Country: ${COUNTRY}"
   fi
 fi
 $EWW_CMD update tooltip-market="${TOOLTIPS}"
+$EWW_CMD update market-open="$STATUS"
 echo "$STATUS"
-  

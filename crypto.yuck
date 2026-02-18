@@ -1,0 +1,121 @@
+(deflisten exchange-1 :initial "{}" "./scripts/exchange.sh BTCUSDT 1")
+(deflisten exchange-2 :initial "{}" "./scripts/exchange.sh ETHUSDT 2")
+(defpoll price-change-1 :initial "0" :interval "10ms" "./scripts/calc_price_day_change.sh 1")
+(defpoll price-change-2 :initial "0" :interval "10ms" "./scripts/calc_price_day_change.sh 2")
+(defvar open-price-1 0)
+(defvar open-price-2 0)
+(defvar price-day-change-1 0)
+(defvar price-day-change-2 0)
+(defvar last-price-1 0)
+(defvar last-price-2 0)
+(defvar color-green-1 255)
+(defvar color-red-1 255)
+(defvar color-blue-1 255)
+(defvar color-green-2 255)
+(defvar color-red-2 255)
+(defvar color-blue-2 255)
+(defpoll volumen-1 :initial "0" :interval "1m" "./scripts/volumen.sh BTCUSDT")
+(defpoll volumen-2 :initial "0" :interval "1m" "./scripts/volumen.sh ETHUSDT")
+
+(defwidget crypto-dashboard [vol crypto-symbol name price-style price price-change 
+                             price-change-style price-proc-change price-proc-change-style]
+(box 
+      :class "box-condition"
+      :orientation "h"
+      :space-evenly true
+    (box 
+       :orientation "v"
+      (box
+         :orientation "h"
+         :style "border-radius: 5px; padding: 5px;"
+        (overlay
+          (graph
+            :value vol
+            :time-range "10m"
+            :min 0
+            :max 200
+            :class "crypto-plot"
+            :line-style "round"
+            :style "margin-right: 5px;"
+            :dynamic true
+          )
+          (label
+            :text "Vol"
+            :style "padding-right: 5px; font-size: 12px; font-style: italic; color:grey;"
+            :valign "start"
+            :halign "start"
+          )
+        )
+        (overlay 
+          (label
+            :text "${crypto-symbol}"
+            :style "font-size: 16px; "
+            :class "crypto-symbol"
+            :xalign 0.4
+            :yalign 0.2
+          )
+          (label 
+            :text "${name}"
+            :style "font-size: 12px; font-style: italic; color:grey;"
+            :valign "end"
+            :halign "end"
+          )
+        )
+      )
+      (overlay
+         :height 50
+        (label
+          :class "crypto-price"
+          :style "${price-style}" 
+          :text "${price}"
+          :yalign 0.9
+        )
+        (label 
+         :text "USDT"
+         :style "color: grey; font-size: 10px;"
+         :xalign 0.9
+         :yalign 0.8
+        )
+        (label 
+          :text "${price-change}"
+          :style "${price-change-style}"
+          :valign "start"
+          :halign "end"
+        )
+       (label
+           :text  "${price-proc-change}"
+           :style "${price-proc-change-style}"
+           :valign "start"
+           :halign "start"
+       )
+     )
+   )
+  )
+)
+
+(defwidget crypto []
+  (box 
+     :space-evenly true
+      :style "padding: 10px; background-color: rgba(0,0,0,0.5); border-radius: 10px;"
+    (crypto-dashboard 
+                      :vol "${volumen-1}" :crypto-symbol "${exchange-1.s}" :name "Bitcoin"
+                      :price-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  'green' : 'rgba(${color-red-1}, ${color-green-1}, ${color-blue-1}, 1)' }"
+                      :price "${replace(round(exchange-1.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                      :price-change "${round(price-day-change-1, 2)}" 
+                      :price-change-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  'green' : 'rgba(225, 73, 89, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                      :price-proc-change "${round(price-change-1, 2)}%" 
+                      :price-proc-change-style "font-size: 13px; color: ${(price-change-1 > 0) ?  'green' : 'rgba(225, 73, 89, 1.0)' }"
+
+                     )
+    (crypto-dashboard 
+                      :vol "${volumen-2}" :crypto-symbol "${exchange-2.s}" :name "Bitcoin"
+                      :price-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  'green' : 'rgba(${color-red-2}, ${color-green-2}, ${color-blue-2}, 1)' }"
+                      :price "${replace(round(exchange-2.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                      :price-change "${round(price-day-change-2, 2)}" 
+                      :price-change-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  'green' : 'rgba(225, 73, 89, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                      :price-proc-change "${round(price-change-2, 2)}%" 
+                      :price-proc-change-style "font-size: 13px; color: ${(price-change-2 > 0) ?  'green' : 'rgba(225, 73, 89, 1.0)' }"
+
+                     )
+  )
+)

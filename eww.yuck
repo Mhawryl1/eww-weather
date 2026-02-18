@@ -1,12 +1,13 @@
 (defpoll location :initial "true" :interval "20s" "./scripts/ip_location.sh")
 (defpoll connected :interval "4m" "./scripts/connection_checker.sh")
-(defpoll market-open :initial 'false' :interval "1min" "./scripts/market_status.sh")
+(defpoll market-open :initial 'false' :interval "60s" "./scripts/market_status.sh")
 (defvar clock-icon "./img/animated_clock.svg")
 (defvar label-hovered false)
 (defvar time-zone-card 0)
 (defvar time-zone "CET")
 (defvar tooltip-market '')
 (include "weather.yuck")
+(include "crypto.yuck")
 
 (defwidget tz-clock [tz date-tz market]
      (box :class "clock" 
@@ -114,7 +115,7 @@
   (box :class "data" 
        :space-evenly false
   (img-w)
- (location)
+  (location)
   (time)
   )
 )
@@ -126,7 +127,6 @@
                                :height "45px"
                                :anchor "top right"
                      )
-          
            :namespace "eww-clock"
            :stacking "bg"
            :focusable "ondemand"
@@ -136,6 +136,7 @@
     :spacing 2
         (data)
         (weather :internetStatus connected)
+       (crypto)
   )
 )
 

@@ -199,6 +199,22 @@ tooltip label {
   padding: 3px 8px;
 }
 
+.crypto-symbol {
+  color: $surface_tint;
+}
+
+.crypto-price {
+  background-color: rgba($secondary_container, 0.3);
+  font-size: 18px;
+  font-weight: 200;
+  font-family: 'Red Hat Display';
+  color: $surface_tint;
+}
+
+.crypto-plot {
+  color: $surface_tint;
+}
+
 @keyframes spin {
   from {
     opacity: 0;
