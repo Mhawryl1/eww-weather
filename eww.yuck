@@ -1,5 +1,5 @@
 (defpoll location :initial "true" :interval "20s" "./scripts/ip_location.sh")
-(defpoll connected :interval "4m" "./scripts/connection_checker.sh")
+(defpoll connected :interval "60s" "./scripts/connection_checker.sh")
 (defpoll market-open :initial 'false' :interval "60s" "./scripts/market_status.sh")
 (defvar clock-icon "./img/animated_clock.svg")
 (defvar label-hovered false)
@@ -7,7 +7,6 @@
 (defvar time-zone "CET")
 (defvar tooltip-market '')
 (include "weather.yuck")
-(include "crypto.yuck")
 
 (defwidget tz-clock [tz date-tz market]
      (box :class "clock" 
@@ -136,7 +135,6 @@
     :spacing 2
         (data)
         (weather :internetStatus connected)
-       (crypto)
   )
 )
 

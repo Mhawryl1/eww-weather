@@ -1,11 +1,14 @@
-(deflisten exchange-1 :initial "{}" "./scripts/exchange.sh BTCUSDT 1")
-(deflisten exchange-2 :initial "{}" "./scripts/exchange.sh ETHUSDT 2")
-(defpoll price-change-1 :initial "0" :interval "10ms" "./scripts/calc_price_day_change.sh 1")
-(defpoll price-change-2 :initial "0" :interval "10ms" "./scripts/calc_price_day_change.sh 2")
+(deflisten exchange-1 :initial "{}" "./scripts/exchange.sh 1")
+(deflisten exchange-2 :initial "{}" "./scripts/exchange.sh 2")
+(defvar crypto-card 0)
+(defpoll price-change-1 :initial "0" :interval "100ms" "./scripts/calc_price_day_change.sh 1")
+(defpoll price-change-2 :initial "0" :interval "100ms" "./scripts/calc_price_day_change.sh 2")
 (defvar open-price-1 0)
 (defvar open-price-2 0)
 (defvar price-day-change-1 0)
 (defvar price-day-change-2 0)
+(defvar max-volume-1 0)
+(defvar max-volume-2 0)
 (defvar last-price-1 0)
 (defvar last-price-2 0)
 (defvar color-green-1 255)
@@ -14,29 +17,127 @@
 (defvar color-green-2 255)
 (defvar color-red-2 255)
 (defvar color-blue-2 255)
-(defpoll volumen-1 :initial "0" :interval "1m" "./scripts/volumen.sh BTCUSDT")
-(defpoll volumen-2 :initial "0" :interval "1m" "./scripts/volumen.sh ETHUSDT")
+(defpoll volumen-1-svg :initial "./img/volumen_1.svg" :interval "1m" "./scripts/volumen_reload.sh 1")
+(defpoll volumen-2-svg :initial "./img/volumen_2.svg" :interval "1m" "./scripts/volumen_reload.sh 2")
+(defpoll volumen-1 :initial "0" :interval "1m" "./scripts/volumen.sh 1")
+(defpoll volumen-2 :initial "0" :interval "1m" "./scripts/volumen.sh 2")
 
-(defwidget crypto-dashboard [vol crypto-symbol name price-style price price-change 
+(defwidget crypto-dashboard_1 [vol crypto-symbol icon-path name name-style price-style price price-change 
                              price-change-style price-proc-change price-proc-change-style]
 (box 
-      :class "box-condition"
       :orientation "h"
       :space-evenly true
+      :class "box-condition"
     (box 
        :orientation "v"
       (box
          :orientation "h"
          :style "border-radius: 5px; padding: 5px;"
         (overlay
+          (box :class "crypt-pliot-bg")
+          (image
+              :valign "center"
+              :halign "start"
+              :style "border-radius: 10px;"
+              :path vol
+          )
+          (label
+            :text "Vol"
+            :style "padding-right: 5px; font-size: 12px; font-style: italic; color:grey;"
+            :valign "start"
+            :halign "start"
+          )
+        )
+        (overlay 
+          (label
+            :text "${crypto-symbol}"
+            :style "font-size: 16px; "
+            :class "crypto-symbol"
+            :xalign 0.4
+            :yalign 0.2
+          )
+          (box
+             :orientation "h"
+             :space-evenly false
+             :spacing 10
+             :halign "end"
+           (image
+              :halign "start"
+              :valign "end"
+              :image-width 14
+              :image-height 14
+              :path "${icon-path}"
+            ) 
+          (label 
+            :width 50
+            :text "${name}"
+            :style "${name-style}" 
+            :valign "end"
+            :halign "end"
+          )
+          )
+        )
+      )
+      (overlay
+         :class "crypto-symbol"
+         :halign "end"
+        (box
+           :width 160
+           :orientation "h"
+           :space-evenly false
+           :spacing 5
+           :class "crypto-card-bg"
+           :style "padding-left: 45px; "
+          (label
+            :class "crypto-price"
+            :style "${price-style}" 
+            :text "${price}"
+            :yalign 0.9
+          )
+          (label 
+            :text "USDT"
+            :style "color: grey; font-size: 10px;"
+            :yalign 0.75
+          )
+        )
+        (label 
+          :text "${price-change}"
+          :style "${price-change-style}"
+          :valign "start"
+          :halign "end"
+        )
+       (label
+           :text  "${price-proc-change}"
+           :class "price-proc-change"
+           :style "${price-proc-change-style}"
+           :valign "start"
+           :halign "start"
+       )
+     )
+   )
+  )
+)
+
+(defwidget crypto-dashboard [vol crypto-symbol icon-path name name-style price-style price price-change 
+                             price-change-style price-proc-change price-proc-change-style]
+(box 
+      :orientation "h"
+      :space-evenly true
+      :class "box-condition"
+    (box 
+       :orientation "v"
+      (box
+         :orientation "h"
+         :style "border-radius: 5px; padding: 5px;"
+        (overlay
+          (box :class "crypt-pliot-bg")
           (graph
             :value vol
+            :class "crypto-plot"
             :time-range "10m"
             :min 0
             :max 200
-            :class "crypto-plot"
             :line-style "round"
-            :style "margin-right: 5px;"
             :dynamic true
           )
           (label
@@ -54,27 +155,49 @@
             :xalign 0.4
             :yalign 0.2
           )
+          (box
+             :orientation "h"
+             :space-evenly false
+             :spacing 10
+             :halign "end"
+           (image
+              :halign "start"
+              :valign "end"
+              :image-width 14
+              :image-height 14
+              :path "${icon-path}"
+            ) 
           (label 
+            :width 50
             :text "${name}"
-            :style "font-size: 12px; font-style: italic; color:grey;"
+            :style "${name-style}" 
             :valign "end"
             :halign "end"
+          )
           )
         )
       )
       (overlay
-         :height 50
-        (label
-          :class "crypto-price"
-          :style "${price-style}" 
-          :text "${price}"
-          :yalign 0.9
-        )
-        (label 
-         :text "USDT"
-         :style "color: grey; font-size: 10px;"
-         :xalign 0.9
-         :yalign 0.8
+         :class "crypto-symbol"
+         :halign "end"
+        (box
+           :width 160
+           :orientation "h"
+           :space-evenly false
+           :spacing 5
+           :class "crypto-card-bg"
+           :style "padding-left: 45px; "
+          (label
+            :class "crypto-price"
+            :style "${price-style}" 
+            :text "${price}"
+            :yalign 0.9
+          )
+          (label 
+            :text "USDT"
+            :style "color: grey; font-size: 10px;"
+            :yalign 0.75
+          )
         )
         (label 
           :text "${price-change}"
@@ -84,6 +207,7 @@
         )
        (label
            :text  "${price-proc-change}"
+           :class "price-proc-change"
            :style "${price-proc-change-style}"
            :valign "start"
            :halign "start"
@@ -94,28 +218,68 @@
 )
 
 (defwidget crypto []
-  (box 
-     :space-evenly true
-      :style "padding: 10px; background-color: rgba(0,0,0,0.5); border-radius: 10px;"
-    (crypto-dashboard 
-                      :vol "${volumen-1}" :crypto-symbol "${exchange-1.s}" :name "Bitcoin"
-                      :price-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  'green' : 'rgba(${color-red-1}, ${color-green-1}, ${color-blue-1}, 1)' }"
-                      :price "${replace(round(exchange-1.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
-                      :price-change "${round(price-day-change-1, 2)}" 
-                      :price-change-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  'green' : 'rgba(225, 73, 89, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
-                      :price-proc-change "${round(price-change-1, 2)}%" 
-                      :price-proc-change-style "font-size: 13px; color: ${(price-change-1 > 0) ?  'green' : 'rgba(225, 73, 89, 1.0)' }"
-
-                     )
-    (crypto-dashboard 
-                      :vol "${volumen-2}" :crypto-symbol "${exchange-2.s}" :name "Bitcoin"
-                      :price-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  'green' : 'rgba(${color-red-2}, ${color-green-2}, ${color-blue-2}, 1)' }"
-                      :price "${replace(round(exchange-2.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
-                      :price-change "${round(price-day-change-2, 2)}" 
-                      :price-change-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  'green' : 'rgba(225, 73, 89, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
-                      :price-proc-change "${round(price-change-2, 2)}%" 
-                      :price-proc-change-style "font-size: 13px; color: ${(price-change-2 > 0) ?  'green' : 'rgba(225, 73, 89, 1.0)' }"
-
-                     )
+    (eventbox 
+      :cursor "pointer"
+      :onclick "sh -c './scripts/switch_crypto.sh' &"
+  (stack
+      :selected crypto-card
+       :transition "slideleft"
+     (box 
+         :space-evenly true
+         :class "crypto"
+         :style "padding: 10px; border-radius: 10px;"
+       (crypto-dashboard_1 
+                         :vol volumen-1-svg 
+                         :crypto-symbol "${exchange-1.s}" 
+                         :name "Bitcoin" :name-style "font-size: 12px; font-style: italic; color:grey;"
+                         :icon-path  "./img/icons/btc.svg"
+                         :price-style "color: rgba(${color-red-1}, ${color-green-1}, ${color-blue-1}, 1)"
+                         :price "${replace(round(exchange-1.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                         :price-change "${round(price-day-change-1, 2)}" 
+                         :price-change-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  "#00a183": 'rgba(225, 43, 52, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                         :price-proc-change "${round(price-change-1, 2)}%" 
+                         :price-proc-change-style "color: ${(price-change-1 > 0) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }"
+                        )
+       (crypto-dashboard_1 
+                         :vol volumen-2-svg 
+                         :crypto-symbol "${exchange-2.s}" 
+                         :name "Ethereum" :name-style "font-size: 12px; font-style: italic; color:grey;"
+                         :icon-path  "./img/icons/eth.svg"
+                         :price-style "color: rgba(${color-red-2}, ${color-green-2}, ${color-blue-2}, 1)"
+                         :price "${replace(round(exchange-2.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                         :price-change "${round(price-day-change-2, 2)}" 
+                         :price-change-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                         :price-proc-change "${round(price-change-2, 2)}%" 
+                         :price-proc-change-style "color: ${(price-change-2 > 0) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }"
+                        )
+      )
+     (box 
+         :space-evenly true
+         :class "crypto"
+         :style "padding: 10px; border-radius: 10px;"
+       (crypto-dashboard 
+                         :vol "${volumen-1}" :crypto-symbol "${exchange-1.s}" 
+                         :name "BNB" :name-style "font-size: 12px; font-style: italic; color:grey;"
+                         :icon-path  "./img/icons/bnb.svg"
+                         :price-style "color: rgba(${color-red-1}, ${color-green-1}, ${color-blue-1}, 1)"
+                         :price "${replace(round(exchange-1.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                         :price-change "${round(price-day-change-1, 2)}" 
+                         :price-change-style "color: ${(round(open-price-1, 2) < round(jq(exchange-1, ".p", "r"), 2)) ?  "#00a183": 'rgba(225, 43, 52, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                         :price-proc-change "${round(price-change-1, 2)}%" 
+                         :price-proc-change-style "color: ${(price-change-1 > 0) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }"
+                        )
+       (crypto-dashboard 
+                         :vol "${volumen-2}" :crypto-symbol "${exchange-2.s}" 
+                         :name "Solana" :name-style "font-size: 12px; font-style: italic; color:grey;"
+                         :icon-path  "./img/icons/sol.svg"
+                         :price-style "color: rgba(${color-red-2}, ${color-green-2}, ${color-blue-2}, 1)"
+                         :price "${replace(round(exchange-2.p, 2), '(\\d+)(\\d{3})(\\.\\d+)$', "\\1,\\2\\3" )}"
+                         :price-change "${round(price-day-change-2, 2)}" 
+                         :price-change-style "color: ${(round(open-price-2, 2) < round(jq(exchange-2, ".p", "r"), 2)) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }; font-size: 13px; padding-right: 5px; font-style: italic; "
+                         :price-proc-change "${round(price-change-2, 2)}%" 
+                         :price-proc-change-style "color: ${(price-change-2 > 0) ?  "#00a183" : 'rgba(225, 43, 52, 1.0)' }"
+                        )
+     )
+    )
   )
 )

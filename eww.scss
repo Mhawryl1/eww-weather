@@ -1,6 +1,4 @@
 /* ~/.config/eww/eww.scss */
-
-
 @import "colors";
 
 $on_secondary_fixed: rgba(40, 40, 40, 0.7) !default;
@@ -10,6 +8,12 @@ $on_surface: lightgrey !default;
 $surface_tint: white !default;
 $error: white !default;
 $green: green !default;
+
+.oswald-font {
+  font-family: "Oswald", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
 
 * {
   all: unset; // Unsets everything so you can style everything from scratch
@@ -199,20 +203,41 @@ tooltip label {
   padding: 3px 8px;
 }
 
+.crypto {
+  background-color: rgba($on_secondary_fixed, 0.9);
+}
+
 .crypto-symbol {
   color: $surface_tint;
 }
 
-.crypto-price {
+.crypto-card-bg {
   background-color: rgba($secondary_container, 0.3);
-  font-size: 18px;
+}
+
+.crypto-price {
+  font-size: 24px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+  padding-bottom: 5px;
+}
+
+.price-proc-change {
+  font-size: 14px;
+  padding-left: 5px;
   font-weight: 200;
-  font-family: 'Red Hat Display';
-  color: $surface_tint;
+  font-style: normal;
 }
 
 .crypto-plot {
-  color: $surface_tint;
+  margin-right: 5px;
+}
+
+.crypt-pliot-bg {
+  margin-right: 5px;
+  border-radius: 5px;
+  background-color: rgba($secondary_container, 0.3);
 }
 
 @keyframes spin {

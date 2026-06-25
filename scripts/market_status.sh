@@ -11,27 +11,27 @@ COUNTRY=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.
 BREAKSTART=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .lunchBreakStart?')
 BREAKEND=$(echo "$JSON" | jq  -r --arg region "$markt" '.data.markets[] | select(.id == $region) .lunchBreakEnd?')
 if [ "$STATUS" == true ]; then
-  if [ -n "$BREAKSTART" ] && [ "$BREAKSTART" != "null" ]; then
-    TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
+    if [ -n "$BREAKSTART" ] && [ "$BREAKSTART" != "null" ]; then
+        TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
     break: (${BREAKSTART}-${BREAKEND})
     Country: ${COUNTRY}"
-  else
-    TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
+    else
+        TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
     Country: ${COUNTRY}"
-  fi
+    fi
 else
-  START=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .status.nextChange')
-  LOCALTIME=$(date --date "$START" "+%a %d %b %y")
-  if [[ $BREAKSTART == null ]]; then
-      TOOLTIPS="Next open: ${LOCALTIME}
+    START=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .status.nextChange')
+    LOCALTIME=$(date --date "$START" "+%a %d %b %y")
+    if [[ $BREAKSTART == null ]]; then
+        TOOLTIPS="Next open: ${LOCALTIME}
 Trading hours: ${OPENTIME} - ${CLOSETIME}
 Country: ${COUNTRY}"
-  else
-      TOOLTIPS="Next open: ${LOCALTIME}
+    else
+        TOOLTIPS="Next open: ${LOCALTIME}
 Trading hours: ${OPENTIME} - ${CLOSETIME}
 break: ${BREAKSTART}-${BREAKEND}
 Country: ${COUNTRY}"
-  fi
+    fi
 fi
 $EWW_CMD update tooltip-market="${TOOLTIPS}"
 $EWW_CMD update market-open="$STATUS"

@@ -14,7 +14,7 @@
 (defvar mousepos "0,0")
 (defvar cond-card 0)
 (defvar card-increase false)
-
+(include "crypto.yuck")
 
 (defwidget temp-dashboard [temp feel-temp]
     (overlay 
@@ -88,7 +88,8 @@
       (overlay 
           (image :class "condition"  
             :image-height 60 
-            :valign "center" :halign "start"
+            :valign "center" 
+            :halign "start"
             :path  icon-path
           )
           (label 
@@ -186,7 +187,7 @@
         )
       (box  :class "input-box" :halign "center"  :space-evenly false :spacing 10
       (eventbox 
-                :cursor "pointer"
+            :cursor "pointer"
             (button :class "refresh-button" 
                     :width 40 
                     :height 40 
@@ -269,22 +270,23 @@
 )
 
 (defwidget weather [internetStatus]
-  (box :orientation "v" :spacing 3 
+  (box :orientation "v" 
+       :spacing 3
   (overlay
     (eventbox 
       :onhover "sh -c './scripts/sun_rotation.sh' &" 
       :onhoverlost "eww -c ~/.config/eww/clock update hover-state='false'"
-    (box :class "weather" 
-          :orientation "v" 
-          :halign "end" 
-          :space-evenly false 
-          :width 310
-    (container)
-    (city-input :isVisable "${hover-state}")
-    )
+      (box :class "weather" 
+            :orientation "v" 
+            :halign "end" 
+            :space-evenly false 
+            :width 310
+         (container)
+         (city-input :isVisable "${hover-state}")
+      )
   )
     (box :style "background-color: rgba(40, 40, 40, 1); padding: 10px; border-radius: 10px;" 
-         :visible internetStatus 
+         :visible internetStatus
          :orientation "v" 
          :space-evenly true
       (label 
@@ -317,6 +319,7 @@
 
   )
   (temp-h)
+  (crypto)
   (cpu-graph)
   )
 )
