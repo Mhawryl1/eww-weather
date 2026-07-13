@@ -4,12 +4,12 @@ ids=("wse" "lse" "nyse" "tse" "sse")
 card_id=$($EWW_CMD get time-zone-card)
 JSON=$(./bin/fetch -U 'https://markethours.io/api/markets/status?markets=wse,lse,nyse,tse,sse')
 markt=${ids[$card_id]}
-STATUS=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .status.isOpen')
-OPENTIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .openTime')
-CLOSETIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .closeTime')
-COUNTRY=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .country')
-BREAKSTART=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .lunchBreakStart?')
-BREAKEND=$(echo "$JSON" | jq  -r --arg region "$markt" '.data.markets[] | select(.id == $region) .lunchBreakEnd?')
+STATUS=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .status.isOpen')
+OPENTIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .openTime')
+CLOSETIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .closeTime')
+COUNTRY=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .country')
+BREAKSTART=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .lunchBreakStart?')
+BREAKEND=$(echo "$JSON" | jq  -r --arg region "$markt" '.data[] | select(.id == $region) .lunchBreakEnd?')
 if [ "$STATUS" == true ]; then
     if [ -n "$BREAKSTART" ] && [ "$BREAKSTART" != "null" ]; then
         TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}

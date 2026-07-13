@@ -13,7 +13,7 @@ fetchMaxValue() {
     local id=${cryptoId[$cardId*2+$1-1]}
     local maxvalue
     maxvalue=$(./bin/fetch -U "https://api.binance.com/api/v3/klines?symbol=${id}&interval=1m&limit=200" | jq -r '.[].[7]')
-    local max_volume=0
+    # local max_volume=0
     local sum_volume=0
     for volume_key in $maxvalue; do
         sum_volume=$(echo "scale=2; $sum_volume+$volume_key" | bc -l)
@@ -21,7 +21,7 @@ fetchMaxValue() {
         #     max_volume=$volume_key
         # fi
     done
-    sum_volume=$(echo "scale=2; $sum_volume/200" | bc -l)
-    $EWW_CMD update max-volume-"$1"="$sum_volume"
+    AVERAGEVOLUME=$(echo "scale=2; $sum_volume/200" | bc -l)
+    $EWW_CMD update average-volume-"$1"="$AVERAGEVOLUME"
 }
 fetchMaxValue "$arg"

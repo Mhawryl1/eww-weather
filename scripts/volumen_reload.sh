@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
 arg=$1
-MAXVOLUME=$($EWW_CMD get max-volume-"${arg}")
-if (( $(echo "$MAXVOLUME <= 0" | bc -l) )); then
+AVERAGEVOLUME=$($EWW_CMD get average-volume-"${arg}")
+if (( $(echo "$AVERAGEVOLUME <= 0" | bc -l) )); then
     ./scripts/update_max_volume.sh "$arg"
-    MAXVOLUME=$($EWW_CMD get max-volume-"${arg}")
+    AVERAGEVOLUME=$($EWW_CMD get average-volume-"${arg}")
 fi
 cryptoId=("BTCUSDT" "ETHUSDT" "BNBUSDT" "SOLUSDT")
 card="$(eww -c . get crypto-card)"
@@ -14,14 +14,16 @@ OPENPRICE=$(echo "$JSON" | jq -r '.[0][1]')
 CLOSEPRICE=$(echo "$JSON" | jq -r '.[0][4]')
 
 VOLUME=$(echo "$JSON" | jq -r '.[0][7]')
-if (( $(echo "scale=2; $VOLUME > $MAXVOLUME" | bc -l) )); then
-    ./scripts/update_max_volume.sh "$arg"
-    # $EWW_CMD update max-volume-"${arg}"="$VOLUME"
-    MAXVOLUME=$($EWW_CMD get max-volume-"${arg}")
-    # MAXVOLUME=$VOLUME
+if (( $(echo "scale=2; $VOLUME > $AVERAGEVOLUME" | bc -l) )); then
+    # ./scripts/update_max_volume.sh "$arg"
+    # AVERAGEVOLUME=$(echo "scale=2; ($VOLUME+$AVERAGEVOLUME)/2" | bc -l)
+    # $EWW_CMD update average-volume-"${arg}"="$AVERAGEVOLUME"
+
+    AVERAGEVOLUME=$($EWW_CMD get average-volume-"${arg}")
+    AVERAGEVOLUME=$VOLUME
 fi
 #normalize volume
-VOLUME=$(echo "scale=2; $VOLUME/$MAXVOLUME*100" | bc -l)
+VOLUME=$(echo "scale=2; $VOLUME/$AVERAGEVOLUME*100" | bc -l)
 COLOR="grey"
 if (( $(echo "$OPENPRICE > $CLOSEPRICE" | bc -l) )); then
     COLOR="#008400"
