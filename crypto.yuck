@@ -95,7 +95,7 @@
             :yalign 0.9
           )
           (label 
-            :text "USDT"
+            :text "USDC"
             :style "color: grey; font-size: 10px;"
             :yalign 0.75
           )

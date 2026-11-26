@@ -1,38 +1,36 @@
 #!/usr/bin/env bash
 EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
-ids=("wse" "lse" "nyse" "tse" "sse")
+ids=("GPW" "LSE" "NYSE" "JPX" "SSE" "KRX")
+indicesId=("SPX" "UKX" "NAS100" "TOPIX" "000001" "KOSPI")
+id=${indicesId[$CARD]}
 card_id=$($EWW_CMD get time-zone-card)
-JSON=$(./bin/fetch -U 'https://markethours.io/api/markets/status?markets=wse,lse,nyse,tse,sse')
+JSON=$(./bin/fetch -U "https://api.twelvedata.com/market_state?apikey=a19448edf6a54ac08ef577b2823196e8")
+
 markt=${ids[$card_id]}
-STATUS=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .status.isOpen')
-OPENTIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .openTime')
-CLOSETIME=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .closeTime')
-COUNTRY=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .country')
-BREAKSTART=$(echo "$JSON" | jq -r --arg region "$markt" '.data[] | select(.id == $region) .lunchBreakStart?')
-BREAKEND=$(echo "$JSON" | jq  -r --arg region "$markt" '.data[] | select(.id == $region) .lunchBreakEnd?')
-if [ "$STATUS" == true ]; then
-    if [ -n "$BREAKSTART" ] && [ "$BREAKSTART" != "null" ]; then
-        TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
-    break: (${BREAKSTART}-${BREAKEND})
-    Country: ${COUNTRY}"
-    else
-        TOOLTIPS="Trading hours: ${OPENTIME} - ${CLOSETIME}
-    Country: ${COUNTRY}"
-    fi
+CURRENTMARKT=$(echo "$JSON" | jq -r --arg region "$markt" 'first(.[] | select(.name==$region))')
+TIMETOOPEN=$(echo "$CURRENTMARKT" | jq -r '.time_to_open')
+TIMETOCLOSE=$(echo "$CURRENTMARKT" | jq -r '.time_to_close')
+TIMEAFTEROPEN=$(echo "$CURRENTMARKT" | jq -r '.time_after_open')
+ISOPEN=$(echo "$CURRENTMARKT" | jq -r '.is_market_open')
+if [[ "$ISOPEN" == true ]]; then
+    TOOLTIPS="Status: Open
+Time to close: $TIMETOCLOSE
+Time after open: $TIMEAFTEROPEN"
 else
-    START=$(echo "$JSON" | jq -r --arg region "$markt" '.data.markets[] | select(.id == $region) .status.nextChange')
-    LOCALTIME=$(date --date "$START" "+%a %d %b %y")
-    if [[ $BREAKSTART == null ]]; then
-        TOOLTIPS="Next open: ${LOCALTIME}
-Trading hours: ${OPENTIME} - ${CLOSETIME}
-Country: ${COUNTRY}"
-    else
-        TOOLTIPS="Next open: ${LOCALTIME}
-Trading hours: ${OPENTIME} - ${CLOSETIME}
-break: ${BREAKSTART}-${BREAKEND}
-Country: ${COUNTRY}"
-    fi
+    TOOLTIPS="Status: Close
+Time to open: $TIMETOOPEN"
 fi
 $EWW_CMD update tooltip-market="${TOOLTIPS}"
-$EWW_CMD update market-open="$STATUS"
-echo "$STATUS"
+$EWW_CMD update market-open="$ISOPEN"
+RES=$("$HOME"/.config/eww/clock/scripts/indices.sh)
+$EWW_CMD update indices="$RES"
+#pid_1=$(pgrep -f "wss://api-free.itick.org/indices")
+# if [[ -n "$pid_1" && $ISOPEN == true ]]; then
+#     echo "{\"ac\":\"subscribe\",\"params\":\"${id}\$GB\",\"types\":\"quote\"}" > /tmp/ws_pipe_"${pid_1}"
+# elif [[ $ISOPEN == false ]]; then
+#     RES=$(sh -c '$HOME/.config/eww/clock/scripts/indices.sh')
+#     $EWW_CMD update indices="$RES"
+# else
+#     $EWW_CMD update indices=$(sh -c '$HOME/.config/eww/clock/scripts/indices.sh')
+# fi
+echo "$ISOPEN"

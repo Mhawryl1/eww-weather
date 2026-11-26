@@ -6,7 +6,7 @@ if (( $(echo "$AVERAGEVOLUME <= 0" | bc -l) )); then
     ./scripts/update_max_volume.sh "$arg"
     AVERAGEVOLUME=$($EWW_CMD get average-volume-"${arg}")
 fi
-cryptoId=("BTCUSDT" "ETHUSDT" "BNBUSDT" "SOLUSDT")
+cryptoId=("BTCUSDC" "ETHUSDC" "BNBUSDC" "SOLUSDC")
 card="$(eww -c . get crypto-card)"
 id=${cryptoId[$card * 2 + $arg-1]}
 JSON=$(~/.config/eww/clock/bin/fetch -U "https://api.binance.com/api/v3/klines?symbol=${id}&interval=1m&limit=1")
@@ -19,8 +19,8 @@ if (( $(echo "scale=2; $VOLUME > $AVERAGEVOLUME" | bc -l) )); then
     # AVERAGEVOLUME=$(echo "scale=2; ($VOLUME+$AVERAGEVOLUME)/2" | bc -l)
     # $EWW_CMD update average-volume-"${arg}"="$AVERAGEVOLUME"
 
-    AVERAGEVOLUME=$($EWW_CMD get average-volume-"${arg}")
     AVERAGEVOLUME=$VOLUME
+    $EWW_CMD update average-volume-"${arg}" "${AVERAGEVOLUME}"
 fi
 #normalize volume
 VOLUME=$(echo "scale=2; $VOLUME/$AVERAGEVOLUME*100" | bc -l)

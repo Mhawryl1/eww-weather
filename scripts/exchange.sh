@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 cardId=$(eww -c . get  crypto-card)
 arg=$1
-cryptoId=("BTCUSDT" "ETHUSDT" "BNBUSDT" "SOLUSDT")
+cryptoId=("BTCUSDC" "ETHUSDC" "BNBUSDC" "SOLUSDC")
 cardId=$(( cardId*2+arg-1 ))
 id="${cryptoId[$cardId]}"
 id=$(echo "$id" | tr '[:lower:]' '[:upper:]')

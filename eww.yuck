@@ -1,14 +1,16 @@
-(defpoll location :initial "true" :interval "20s" "./scripts/ip_location.sh")
-(defpoll connected :interval "60s" "./scripts/connection_checker.sh")
 (defpoll market-open :initial 'false' :interval "60s" "./scripts/market_status.sh")
+(defpoll location :initial "true" :interval "15s" "./scripts/ip_location.sh")
+(defpoll connected :interval "60s" "./scripts/connection_checker.sh")
+(defpoll indices :initial "{\"data\": {\"s\": \"\", \"chp\": 1.0}}" :interval "10s" "./scripts/indices.sh")
 (defvar clock-icon "./img/animated_clock.svg")
+(defvar indice-up false)
 (defvar label-hovered false)
 (defvar time-zone-card 0)
 (defvar time-zone "CET")
 (defvar tooltip-market '')
 (include "weather.yuck")
 
-(defwidget tz-clock [tz date-tz market]
+(defwidget tz-clock [tz date-tz market ]
      (box :class "clock" 
           :orientation "v" 
           :halign "end" 
@@ -26,12 +28,22 @@
               :valign "baseline" :wrap false
               :text "${formattime(EWW_TIME, '%a %d %b %y', date-tz)}"
        )
-       (box :orientation "h" :space-evenly false :spacing 3 :tooltip tooltip-market
-         (box :valign "center" :halign "center" :height 8 :width 8
-              :style "border-radius:50%; background-color:${market-open ? 'rgba(0,255,0,0.6)':'rgba(255,0,0,0.8)'};")
-         (label :halign "start" :valign "start"
-                :style "border-radius:5px; padding:2px;"
-                :text market
+    (box :orientation "h" :space-evenly false :spacing 8
+      (box :orientation "h" :space-evenly false :spacing 3 :tooltip tooltip-market
+        (box :valign "center" :halign "center" :height 8 :width 8
+          :style "border-radius:50%; background-color:${market-open ? 'rgba(0,255,0,0.6)':'rgba(255,0,0,0.8)'};")
+        (label :halign "start" :valign "start"
+          :style "border-radius:5px; padding:2px;"
+          :text market
+        )
+      )
+      (box :orientation "h" :space-evenly false :spacing 3 
+        (box :valign "center" :halign "center" :height 5 :width 5
+          :style "border-left:4px solid transparent; border-right:4px solid transparent; ${indices.data.chp > 0 ? 'border-bottom:8px solid rgba(0,255,0,0.6)':'border-top:8px solid rgba(255,0,0,0.8)'};")
+        (label :halign "start" :valign "center"
+          :style "border-radius:5px; padding:2px; font-size:12px"
+          :text "${indices.data.chp}% ${indices.data.s}" 
+        )
       )
     )
   )
@@ -61,7 +73,7 @@
        (tz-clock :tz "US/Eastern"     :date-tz "EST"          :market "NYSE")
        (tz-clock :tz "Asia/Tokyo"     :date-tz "Asia/Tokyo"   :market "TSE")
        (tz-clock :tz "Asia/Shanghai"  :date-tz "Asia/Shanghai" :market "SSE")
-    
+       (tz-clock :tz "Asia/Seoul"  :date-tz "Asia/Seoul" :market "KRX")
   )
 )
 (defwidget location []
@@ -74,11 +86,12 @@
     (stack
         :selected time-zone-card
         :transition "slideleft"
-    (tz-location :zone location)
+    (tz-location :zone "Warsaw")
     (tz-location :zone "London")
     (tz-location :zone "New York")
     (tz-location :zone "Tokyo")
     (tz-location :zone "Shanghai")
+    (tz-location :zone "Seoul")
     ) 
   )
 )

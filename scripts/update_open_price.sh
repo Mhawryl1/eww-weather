@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-cryptoId=("BTCUSDT" "ETHUSDT" "BNBUSDT" "SOLUSDT")
+cryptoId=("BTCUSDC" "ETHUSDC" "BNBUSDC" "SOLUSDC")
 cardId="$(eww -c . get crypto-card)"
 index=2
 while [[ $index -gt 0 ]]; do
