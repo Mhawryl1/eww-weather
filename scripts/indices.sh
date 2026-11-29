@@ -2,7 +2,6 @@
 indicesId=("WIG.WA" "%5EFTSE" "%5ENDX" "%5EN225" "000001.SS" "%5EKS11")
 EWW_CMD=$(eww -c . get EWW_CMD | tr -d '"')
 CARD=$($EWW_CMD get time-zone-card)
-# TOKENS=("bd0e191f336a4de8aa342f4c08b6c12330cf9f379da146179a7106d66bf33b3f" "125762c0efe645cabce0b53917699f2a0b9b9c19435f43c582748601e79b3ad4")
 id=${indicesId[$CARD]}
 # market_status=$($EWW_CMD get market-open)
 # if [[ $market_status == true ]]; then

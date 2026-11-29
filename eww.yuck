@@ -39,10 +39,10 @@
       )
       (box :orientation "h" :space-evenly false :spacing 3 
         (box :valign "center" :halign "center" :height 5 :width 5
-          :style "border-left:4px solid transparent; border-right:4px solid transparent; ${indices.data.chp > 0 ? 'border-bottom:8px solid rgba(0,255,0,0.6)':'border-top:8px solid rgba(255,0,0,0.8)'};")
+          :style "border-left:4px solid transparent; border-right:4px solid transparent; ${indices.fulldayChangePercent > 0 ? 'border-bottom:8px solid rgba(0,255,0,0.6)':'border-top:8px solid rgba(255,0,0,0.8)'};")
         (label :halign "start" :valign "center"
           :style "border-radius:5px; padding:2px; font-size:12px"
-          :text "${indices.data.chp}% ${indices.data.s}" 
+          :text "${round(indices.fulldayChangePercent, 2)}% ${replace( indices.shortName, '(\\s+|-).\*', '' )}" 
         )
       )
     )
