@@ -5,7 +5,6 @@ indicesId=("SPX" "UKX" "NAS100" "TOPIX" "000001" "KOSPI")
 id=${indicesId[$CARD]}
 card_id=$($EWW_CMD get time-zone-card)
 JSON=$(./bin/fetch -U "https://api.twelvedata.com/market_state?apikey=a19448edf6a54ac08ef577b2823196e8")
-
 markt=${ids[$card_id]}
 CURRENTMARKT=$(echo "$JSON" | jq -r --arg region "$markt" 'first(.[] | select(.name==$region))')
 TIMETOOPEN=$(echo "$CURRENTMARKT" | jq -r '.time_to_open')
